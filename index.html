@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Honeycomb Debate Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --candy-pink: #FF6EB4;
+    --candy-pink-light: #FFB3D9;
+    --candy-blue: #4DC8F0;
+    --candy-blue-light: #A8E6F8;
+    --candy-purple: #C96EF5;
+    --candy-purple-light: #E4AEFF;
+    --candy-coral: #FF6B6B;
+    --candy-coral-light: #FFB3B3;
+    --candy-green: #7ED957;
+    --border: #C8803A;
+    --border-dark: #9A5C1E;
+    --bg: #FFF5E6;
+    --panel-bg: #FFF0DC;
+    --text-dark: #5A3010;
+    --team1: #FF6EB4;
+    --team1-light: #FFD6EC;
+    --team2: #4DC8F0;
+    --team2-light: #C8EFFC;
+    --team3: #C96EF5;
+    --team3-light: #EDD5FF;
+    --team4: #FF6B6B;
+    --team4-light: #FFD5D5;
+    --hex-w: clamp(80px, 12vw, 130px);
+    --hex-h: calc(var(--hex-w) * 1.152);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== BACKGROUNDS ===== */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(circle at 15% 20%, #FFE0F0 0%, transparent 40%),
+      radial-gradient(circle at 85% 80%, #E0F5FF 0%, transparent 40%),
+      radial-gradient(circle at 50% 50%, #F5E0FF 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ===== SCREEN MANAGEMENT ===== */
+  .screen { display: none; position: relative; z-index: 1; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 20px; }
+
+  /* ===== CANDY PANEL ===== */
+  .candy-panel {
+    background: linear-gradient(160deg, #FFE8F5 0%, #FFC8E8 60%, #FFB0DC 100%);
+    border: 4px solid var(--border);
+    border-radius: 24px;
+    box-shadow: 0 4px 0 var(--border-dark), 0 8px 20px rgba(200,128,58,0.3), inset 0 2px 8px rgba(255,255,255,0.7);
+    padding: 28px 32px;
+    position: relative;
+  }
+  .candy-panel::before {
+    content: '';
+    position: absolute; top: 6px; left: 14px; right: 14px; height: 10px;
+    background: rgba(255,255,255,0.5); border-radius: 10px;
+    pointer-events: none;
+  }
+
+  /* ===== TITLE ===== */
+  .game-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(28px, 5vw, 48px);
+    color: var(--border-dark);
+    text-shadow: 0 2px 0 rgba(255,255,255,0.8), 0 4px 8px rgba(200,128,58,0.3);
+    text-align: center;
+    letter-spacing: 1px;
+  }
+  .game-subtitle {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(14px, 2vw, 18px);
+    color: var(--candy-pink);
+    text-align: center;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.8);
+    margin-top: 4px;
+  }
+
+  /* ===== CANDY BUTTON ===== */
+  .candy-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 18px;
+    letter-spacing: 1px;
+    border: none; cursor: pointer;
+    border-radius: 50px;
+    padding: 12px 32px;
+    position: relative;
+    transition: transform 0.1s, box-shadow 0.1s;
+    outline: none;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .candy-btn:active { transform: translateY(3px); }
+
+  .btn-pink {
+    background: linear-gradient(180deg, #FF90C8 0%, #FF5FA8 50%, #FF3D94 100%);
+    border: 3px solid var(--border);
+    box-shadow: 0 4px 0 #C83A7A, 0 6px 12px rgba(255,111,180,0.4), inset 0 1px 4px rgba(255,255,255,0.6);
+    color: white;
+    text-shadow: 0 1px 2px rgba(180,0,80,0.5);
+  }
+  .btn-pink:hover { background: linear-gradient(180deg, #FFB0D8 0%, #FF7EC0 50%, #FF5AAE 100%); }
+
+  .btn-blue {
+    background: linear-gradient(180deg, #80DCFF 0%, #3BBDE8 50%, #1AAAD8 100%);
+    border: 3px solid var(--border);
+    box-shadow: 0 4px 0 #1A7A9A, 0 6px 12px rgba(77,200,240,0.4), inset 0 1px 4px rgba(255,255,255,0.6);
+    color: white;
+    text-shadow: 0 1px 2px rgba(0,100,150,0.5);
+  }
+  .btn-blue:hover { background: linear-gradient(180deg, #A0E8FF 0%, #5CCDF0 50%, #3ABAE0 100%); }
+
+  .btn-green {
+    background: linear-gradient(180deg, #A8EE70 0%, #72CC30 50%, #55AA18 100%);
+    border: 3px solid var(--border);
+    box-shadow: 0 4px 0 #3A7A0A, 0 6px 12px rgba(126,217,87,0.4), inset 0 1px 4px rgba(255,255,255,0.6);
+    color: white;
+    text-shadow: 0 1px 2px rgba(30,80,0,0.5);
+  }
+
+  .btn-red {
+    background: linear-gradient(180deg, #FF9090 0%, #FF4848 50%, #E82020 100%);
+    border: 3px solid var(--border);
+    box-shadow: 0 4px 0 #A00000, 0 6px 12px rgba(255,80,80,0.4), inset 0 1px 4px rgba(255,255,255,0.6);
+    color: white;
+    text-shadow: 0 1px 2px rgba(120,0,0,0.5);
+  }
+
+  .btn-purple {
+    background: linear-gradient(180deg, #DDA0FF 0%, #BB55EE 50%, #AA30E0 100%);
+    border: 3px solid var(--border);
+    box-shadow: 0 4px 0 #7A00B0, 0 6px 12px rgba(180,80,240,0.4), inset 0 1px 4px rgba(255,255,255,0.6);
+    color: white;
+    text-shadow: 0 1px 2px rgba(80,0,130,0.5);
+  }
+
+  .btn-sm { font-size: 14px; padding: 8px 20px; }
+  .btn-lg { font-size: 22px; padding: 16px 48px; }
+
+  /* ===== SETUP SCREEN ===== */
+  #setup-screen { justify-content: flex-start; padding-top: 30px; gap: 24px; }
+  .setup-header { text-align: center; }
+
+  .teams-container { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 500px; }
+
+  .team-row {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,255,255,0.6);
+    border: 3px solid var(--border);
+    border-radius: 16px;
+    padding: 10px 16px;
+    box-shadow: 0 3px 0 var(--border-dark), inset 0 1px 4px rgba(255,255,255,0.8);
+  }
+  .team-color-dot {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 3px solid var(--border);
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.6), 0 2px 4px rgba(0,0,0,0.2);
+    flex-shrink: 0;
+  }
+  .team-input {
+    flex: 1; font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 700;
+    border: none; background: transparent; color: var(--text-dark);
+    outline: none;
+  }
+  .team-label {
+    font-family: 'Fredoka One', cursive;
+    font-size: 14px; color: var(--border);
+    white-space: nowrap;
+  }
+
+  .team-count-row {
+    display: flex; align-items: center; gap: 16px;
+    font-family: 'Fredoka One', cursive; font-size: 18px; color: var(--text-dark);
+  }
+  .count-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    font-family: 'Fredoka One', cursive; font-size: 22px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; border: 3px solid var(--border);
+    background: linear-gradient(180deg, #FFE090 0%, #FFB830 100%);
+    box-shadow: 0 3px 0 var(--border-dark);
+    color: var(--border-dark); transition: transform 0.1s;
+  }
+  .count-btn:active { transform: translateY(2px); }
+
+  /* ===== GAME SCREEN ===== */
+  #game-screen { justify-content: flex-start; padding: 16px; gap: 16px; min-height: 100vh; }
+
+  .game-header {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 90vw; max-width: 820px; flex-wrap: wrap; gap: 8px;
+  }
+
+  /* ===== SCOREBOARD ===== */
+  .scoreboard {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+  }
+  .score-chip {
+    font-family: 'Fredoka One', cursive;
+    font-size: 15px;
+    padding: 6px 16px;
+    border-radius: 50px;
+    border: 3px solid var(--border);
+    box-shadow: 0 3px 0 var(--border-dark), inset 0 1px 4px rgba(255,255,255,0.6);
+    color: white;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .score-chip.active-turn {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 3px white, 0 0 0 6px var(--border), 0 6px 12px rgba(0,0,0,0.3);
+    animation: pulsechip 1s infinite alternate;
+  }
+  @keyframes pulsechip {
+    from { transform: scale(1.10); }
+    to { transform: scale(1.16); }
+  }
+
+  /* ===== HONEYCOMB GRID ===== */
+  .honeycomb-wrapper {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 0;
+    padding: 16px 20px 40px 20px;
+    background: radial-gradient(ellipse at 50% 40%, #FFF8E0 0%, #FFE87A 100%);
+    border: 5px solid #D4780A;
+    border-radius: 20px;
+    box-shadow: 0 6px 0 #9A4A00, 0 10px 30px rgba(180,90,0,0.35), inset 0 2px 12px rgba(255,240,100,0.5);
+    position: relative;
+    width: 90vw;
+    max-width: 820px;
+  }
+  /* honey drip decoration at bottom */
+  .honeycomb-wrapper::after {
+    content: '';
+    position: absolute; bottom: -12px; left: 10%; right: 10%; height: 14px;
+    background: radial-gradient(ellipse 18px 14px at 15% 0%, #FFD700 60%, transparent 100%),
+                radial-gradient(ellipse 18px 14px at 38% 0%, #FFD700 60%, transparent 100%),
+                radial-gradient(ellipse 18px 14px at 62% 0%, #FFD700 60%, transparent 100%),
+                radial-gradient(ellipse 18px 14px at 85% 0%, #FFD700 60%, transparent 100%);
+    pointer-events: none;
+  }
+
+  .hex-row {
+    display: flex;
+    margin-bottom: -22px;
+  }
+  .hex-row:nth-child(even) { margin-left: calc(var(--hex-w) / 2 + 2px); }
+
+  .hex-cell {
+    width: var(--hex-w);
+    height: var(--hex-h);
+    margin: 0 1px;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.15s, filter 0.15s;
+    flex-shrink: 0;
+  }
+  .hex-cell:hover:not(.claimed):not(.disabled) { transform: scale(1.06) translateY(-3px); filter: brightness(1.12); z-index: 3; }
+  .hex-cell.claimed { cursor: default; }
+  .hex-cell.disabled { cursor: default; opacity: 0.7; }
+
+  .hex-cell svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .hex-letter {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(20px, 3.5vw, 42px);
+    color: #7A3A00;
+    text-shadow: 0 1px 3px rgba(255,220,80,0.9), 0 2px 0 rgba(255,255,255,0.4);
+    z-index: 2;
+    user-select: none;
+    pointer-events: none;
+  }
+  .hex-cell.claimed .hex-letter { color: white; text-shadow: 0 1px 3px rgba(0,0,0,0.5); }
+
+  /* ===== TURN BANNER ===== */
+  .turn-banner {
+    font-family: 'Fredoka One', cursive;
+    font-size: 18px;
+    color: var(--text-dark);
+    background: rgba(255,255,255,0.7);
+    border: 3px solid var(--border);
+    border-radius: 50px;
+    padding: 8px 24px;
+    box-shadow: 0 3px 0 var(--border-dark);
+    text-align: center;
+  }
+
+  /* ===== RPS AREA ===== */
+  .rps-area {
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    background: rgba(255,255,255,0.6);
+    border: 3px solid var(--border);
+    border-radius: 20px;
+    padding: 16px 24px;
+    box-shadow: 0 4px 0 var(--border-dark);
+    width: 100%; max-width: 500px;
+  }
+  .rps-label {
+    font-family: 'Fredoka One', cursive;
+    font-size: 18px; color: var(--text-dark); text-align: center;
+  }
+  .rps-buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(100,50,0,0.5);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal-box {
+    background: linear-gradient(160deg, #FFE8F5 0%, #FFC8E8 60%, #FFB0DC 100%);
+    border: 5px solid var(--border);
+    border-radius: 28px;
+    box-shadow: 0 6px 0 var(--border-dark), 0 12px 40px rgba(180,80,20,0.4), inset 0 3px 10px rgba(255,255,255,0.7);
+    padding: 32px 36px;
+    max-width: 580px; width: 100%;
+    position: relative;
+    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes popIn {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal-box::before {
+    content: '';
+    position: absolute; top: 8px; left: 18px; right: 18px; height: 12px;
+    background: rgba(255,255,255,0.5); border-radius: 12px;
+  }
+
+  .modal-cell-label {
+    font-family: 'Fredoka One', cursive;
+    font-size: 14px; color: var(--border);
+    text-align: center; margin-bottom: 8px;
+  }
+  .modal-question {
+    font-family: 'Nunito', sans-serif;
+    font-size: 17px; font-weight: 700;
+    color: var(--text-dark);
+    text-align: center;
+    line-height: 1.5;
+    margin-bottom: 16px;
+    background: rgba(255,255,255,0.5);
+    border-radius: 14px;
+    padding: 14px 18px;
+    border: 2px solid rgba(200,128,58,0.3);
+  }
+  .modal-answer {
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px; font-weight: 800;
+    color: var(--border-dark);
+    background: rgba(255,255,255,0.7);
+    border: 3px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 18px;
+    text-align: center;
+    margin-bottom: 20px;
+    display: none;
+  }
+  .modal-answer.shown { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(4px); } to { opacity:1; transform:none; } }
+
+  .modal-team-label {
+    font-family: 'Fredoka One', cursive;
+    font-size: 16px; text-align: center;
+    margin-bottom: 16px;
+    padding: 8px 20px; border-radius: 50px;
+    display: inline-block;
+    border: 3px solid var(--border);
+    box-shadow: 0 3px 0 var(--border-dark);
+    color: white;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  }
+
+  .modal-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* ===== WIN SCREEN ===== */
+  #win-screen {
+    justify-content: center; align-items: center; gap: 24px; text-align: center;
+  }
+  .win-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(36px, 7vw, 64px);
+    color: var(--border-dark);
+    text-shadow: 0 3px 0 rgba(255,255,255,0.8), 0 6px 16px rgba(200,128,58,0.4);
+    animation: bounce 1s infinite alternate;
+  }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+  .win-team-name {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(28px, 5vw, 48px);
+    padding: 12px 40px;
+    border-radius: 28px;
+    border: 5px solid var(--border);
+    box-shadow: 0 6px 0 var(--border-dark), inset 0 2px 8px rgba(255,255,255,0.5);
+    color: white;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+  .win-reason {
+    font-family: 'Nunito', sans-serif; font-size: 18px; font-weight: 700;
+    color: var(--text-dark);
+  }
+
+  /* confetti */
+  .confetti-piece {
+    position: fixed; width: 12px; height: 12px; top: -20px;
+    border-radius: 2px;
+    animation: fall linear forwards;
+    z-index: 200; pointer-events: none;
+  }
+  @keyframes fall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ===== PATH HIGHLIGHT ===== */
+  .hex-cell.path-win { animation: pathPulse 0.6s ease 0s 4 alternate; }
+  @keyframes pathPulse {
+    from { transform: scale(1); filter: brightness(1); }
+    to { transform: scale(1.15); filter: brightness(1.3); }
+  }
+
+  .instructions {
+    font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 600;
+    color: var(--border); text-align: center;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 560px) {
+    :root { --hex-w: 58px; }
+    .hex-row { margin-bottom: -16px; }
+    .hex-letter { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== SETUP SCREEN ===== -->
+<div id="setup-screen" class="screen active">
+  <div class="setup-header">
+    <div class="game-title">🍯 Debate Honeycomb</div>
+    <div class="game-subtitle">Debate Quiz Game — Day 4 Review</div>
+  </div>
+
+  <div class="candy-panel" style="width:100%;max-width:500px;">
+    <div style="font-family:'Fredoka One',cursive;font-size:20px;color:var(--text-dark);margin-bottom:16px;text-align:center;">Number of Teams</div>
+    <div class="team-count-row" style="justify-content:center;">
+      <div class="count-btn" onclick="adjustTeams(-1)">−</div>
+      <span id="team-count-display">2</span>
+      <div class="count-btn" onclick="adjustTeams(1)">+</div>
+    </div>
+  </div>
+
+  <div class="teams-container" id="teams-container"></div>
+
+  <button class="candy-btn btn-pink btn-lg" onclick="startGame()">🎮 START GAME!</button>
+  <div class="instructions">Teams will rock-paper-scissors — teacher picks the winner!</div>
+</div>
+
+<!-- ===== GAME SCREEN ===== -->
+<div id="game-screen" class="screen">
+  <div class="game-header">
+    <div class="game-title" style="font-size:24px;">🍯 Debate Honeycomb</div>
+    <div class="scoreboard" id="scoreboard"></div>
+  </div>
+
+  <div class="turn-banner" id="turn-banner">Rock Paper Scissors — Teacher picks winner!</div>
+
+  <div class="honeycomb-wrapper" id="honeycomb"></div>
+
+  <div class="rps-area" id="rps-area">
+    <div class="rps-label">Who won Rock Paper Scissors?</div>
+    <div class="rps-buttons" id="rps-buttons"></div>
+  </div>
+</div>
+
+<!-- ===== WIN SCREEN ===== -->
+<div id="win-screen" class="screen">
+  <div class="win-title">🎉 WINNER! 🎉</div>
+  <div class="win-team-name" id="win-team-name">Team Name</div>
+  <div class="win-reason" id="win-reason"></div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px;">
+    <button class="candy-btn btn-blue" onclick="location.reload()">🔄 Play Again</button>
+  </div>
+</div>
+
+<!-- ===== QUESTION MODAL ===== -->
+<div class="modal-overlay" id="question-modal">
+  <div class="modal-box">
+    <div class="modal-cell-label" id="modal-cell-label">Cell A</div>
+    <div id="modal-team-label-wrap" style="text-align:center;margin-bottom:12px;"></div>
+    <div class="modal-question" id="modal-question">Question text here</div>
+    <div class="modal-answer" id="modal-answer">Answer text here</div>
+    <div class="modal-actions" id="modal-actions">
+      <button class="candy-btn btn-blue btn-sm" onclick="revealAnswer()">👁 Show Answer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== QUESTIONS =====
+const QUESTIONS = [
+  { q: "True or False: A debate is when two teams disagree about something and take turns explaining WHY they are right.", a: "TRUE" },
+  { q: "True or False: In a debate, there are wrong answers — you can say the wrong thing and lose points.", a: "FALSE — There are no wrong answers. There is only brave speaking!" },
+  { q: "True or False: In a debate, only one team speaks. The other team is quiet the whole time.", a: "FALSE — Both teams take turns speaking and explaining their reasons." },
+  { q: "Fill in the blank: A debate has ___ teams.", a: "TWO teams — the Affirmative team and the Negative team." },
+  { q: "True or False: Both teams in a debate are trying to explain WHY their side is right.", a: "TRUE" },
+  { q: "What is a MOTION?\nA) A dance move\nB) The big YES or NO topic that everyone debates about\nC) The name of your team", a: "B — The motion is the big YES or NO topic, like 'Dogs are better than cats.'" },
+  { q: "True or False: The AFFIRMATIVE team says YES. They agree with the motion.", a: "TRUE" },
+  { q: "True or False: The NEGATIVE team also says YES and agrees with the motion.", a: "FALSE — The Negative team says NO. They disagree with the motion." },
+  { q: "What is an ARGUMENT?\nA) A big fight between friends\nB) A reason that supports your team's side\nC) A question you ask the teacher", a: "B — An argument is a reason that supports your side. It is NOT a fight!" },
+  { q: "True or False: A REBUTTAL is when you explain why the other team's reason is wrong.", a: "TRUE — You say: 'The other team said [their point], but I think that is wrong because…'" },
+  { q: "Fill in the blank: The two groups in a debate are called ___ and ___.", a: "Affirmative and Negative" },
+  { q: "True or False: Each person on the team gets their own turn to speak. This is called being a Speaker.", a: "TRUE — Speaker 1, Speaker 2, and Speaker 3 each get their own turn." },
+  { q: "What is PREPARATION TIME?\nA) Time to eat lunch before the debate\nB) Secret team planning time — you huddle and whisper your best ideas\nC) Time when the teacher talks and you listen", a: "B — Preparation time is secret team planning time before the debate starts." },
+  { q: "True or False: During preparation time, you should speak loudly so the whole class can hear your team's plan.", a: "FALSE — You huddle together and speak QUIETLY so the other team cannot hear you!" },
+  { q: "How many speakers does each team have?\nA) One speaker\nB) Two speakers\nC) Three speakers", a: "C — Every team has THREE speakers — Speaker 1, Speaker 2, and Speaker 3." },
+  { q: "True or False: Speaker 1 goes FIRST and gives the team's first reason.", a: "TRUE — Speaker 1 opens the debate for their team." },
+  { q: "What does Speaker 2 do?\nA) Goes first and gives the first reason\nB) Goes second and adds ANOTHER reason\nC) Goes last and finishes the debate", a: "B — Speaker 2 goes second and adds another reason to support the team." },
+  { q: "True or False: Speaker 3 goes LAST and wraps up the team's best points.", a: "TRUE — Speaker 3 gives the team a strong finish!" },
+  { q: "When it is YOUR turn as a speaker, what do you do FIRST?\nA) Sit quietly and wait\nB) Stand up at your seat or walk to the front\nC) Ask the teacher for help", a: "B — You STAND UP first. Then you say your team's name and your reason." },
+  { q: "What is POSTURE?\nA) How fast or slow you speak\nB) How you hold your body when you stand\nC) Using your hands while you talk", a: "B — Posture is how you hold your body. Stand tall — like a superhero!" },
+  { q: "True or False: Good posture means standing tall with your back straight, shoulders back, and chin up.", a: "TRUE — Not stiff, just tall. Take up space — don't hide!" },
+  { q: "What is EYE CONTACT?\nA) Looking at the floor when you speak\nB) Looking at your notes the whole time\nC) Looking at the people you are speaking to", a: "C — Eye contact means looking at your audience — not at the floor, not at the ceiling, not at your notes." },
+  { q: "What is PACE?\nA) How you hold your body\nB) How loud your voice is\nC) How fast or slow you speak", a: "C — Pace is how fast or slow you speak. The best speakers SLOW DOWN and use pauses on purpose." },
+  { q: "True or False: Nervous speakers usually speak TOO FAST — they want to get it over with quickly.", a: "TRUE — Nervous speakers rush. Good speakers slow down and pause!" },
+  { q: "What are GESTURES?\nA) The words you say in your argument\nB) Movements you make with your hands, arms, and face while you speak\nC) The score you get at the end of the debate", a: "B — Gestures are hand, arm, and face movements that help your audience understand and FEEL what you are saying." }
+];
+
+const LETTERS = ['Q','O','N','C','T','P','A','B','S','R','H','E','W','I','G','F','V','Y','J','K','U','M','Z','L','X'];
+
+// Team color definitions
+const TEAM_COLORS = [
+  { name: 'Team 1', color: '#FF6EB4', light: '#FFD6EC', shadow: '#C83A7A', btnClass: 'btn-pink' },
+  { name: 'Team 2', color: '#4DC8F0', light: '#C8EFFC', shadow: '#1A7A9A', btnClass: 'btn-blue' },
+  { name: 'Team 3', color: '#C96EF5', light: '#EDD5FF', shadow: '#7A00B0', btnClass: 'btn-purple' },
+  { name: 'Team 4', color: '#FF6B6B', light: '#FFD5D5', shadow: '#A00000', btnClass: 'btn-red' },
+];
+
+// ===== STATE =====
+let numTeams = 2;
+let teams = [];
+let scores = [];
+let cells = []; // { letter, question, claimed, teamIndex }
+let currentRPSWinner = null; // teamIndex
+let currentCell = null; // cell index being answered
+let waitingForAnswer = false;
+let answerQueue = []; // team indices still to try current cell
+let gamePhase = 'rps'; // 'rps' | 'pick' | 'answer'
+
+// ===== SETUP =====
+function adjustTeams(delta) {
+  numTeams = Math.max(2, Math.min(4, numTeams + delta));
+  document.getElementById('team-count-display').textContent = numTeams;
+  renderTeamInputs();
+}
+
+function renderTeamInputs() {
+  const container = document.getElementById('teams-container');
+  container.innerHTML = '';
+  for (let i = 0; i < numTeams; i++) {
+    const tc = TEAM_COLORS[i];
+    const row = document.createElement('div');
+    row.className = 'team-row';
+    row.innerHTML = `
+      <div class="team-color-dot" style="background:${tc.color};"></div>
+      <span class="team-label">Team ${i+1}:</span>
+      <input class="team-input" id="team-name-${i}" placeholder="Enter team name..." value="${tc.name}" maxlength="20">
+    `;
+    container.appendChild(row);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', renderTeamInputs);
+
+function startGame() {
+  teams = [];
+  scores = [];
+  for (let i = 0; i < numTeams; i++) {
+    const inp = document.getElementById(`team-name-${i}`);
+    teams.push({ name: inp ? inp.value.trim() || TEAM_COLORS[i].name : TEAM_COLORS[i].name, ...TEAM_COLORS[i] });
+    scores.push(0);
+  }
+
+  // Shuffle questions and assign to cells
+  const shuffled = [...QUESTIONS].sort(() => Math.random() - 0.5);
+  cells = LETTERS.map((letter, i) => ({ letter, question: shuffled[i], claimed: false, teamIndex: -1 }));
+
+  showScreen('game-screen');
+  renderScoreboard();
+  renderHoneycomb();
+  renderRPS();
+  setPhase('rps');
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ===== SCOREBOARD =====
+function renderScoreboard() {
+  const sb = document.getElementById('scoreboard');
+  sb.innerHTML = '';
+  teams.forEach((t, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'score-chip';
+    chip.id = `score-chip-${i}`;
+    chip.style.background = `linear-gradient(180deg, ${lighten(t.color)} 0%, ${t.color} 100%)`;
+    chip.style.boxShadow = `0 3px 0 ${t.shadow}, inset 0 1px 4px rgba(255,255,255,0.5)`;
+    chip.textContent = `${t.name}: ${scores[i]}`;
+    sb.appendChild(chip);
+  });
+}
+
+function updateScoreboard() {
+  teams.forEach((t, i) => {
+    const chip = document.getElementById(`score-chip-${i}`);
+    if (chip) chip.textContent = `${t.name}: ${scores[i]}`;
+  });
+}
+
+function lighten(hex) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgb(${Math.min(255,r+60)},${Math.min(255,g+60)},${Math.min(255,b+60)})`;
+}
+
+// Pointy-top hex SVG: viewBox 0 0 92 106
+// Points: top=46,3  top-right=89,27  bot-right=89,79  bot=46,103  bot-left=3,79  top-left=3,27
+function buildHexSVG(idx, fillColor, strokeColor, shimmer) {
+  const pts = "46,3 89,27 89,79 46,103 3,79 3,27";
+  const isHoney = !fillColor.startsWith('rgb') && fillColor === '#FFF0DC';
+  const baseColor = isHoney ? '#FFD700' : fillColor;
+  const topColor  = isHoney ? '#FFEF6A' : lighten(fillColor);
+  const stroke    = isHoney ? '#D4780A' : strokeColor;
+  const strokeW   = 5;
+  return `<svg viewBox="0 0 92 106" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="hg${idx}" x1="0.3" y1="0" x2="0.7" y2="1">
+        <stop offset="0%"   stop-color="${topColor}"/>
+        <stop offset="45%"  stop-color="${baseColor}"/>
+        <stop offset="100%" stop-color="${isHoney ? '#F0A800' : strokeColor}"/>
+      </linearGradient>
+      <radialGradient id="hgs${idx}" cx="50%" cy="28%" r="55%">
+        <stop offset="0%"   stop-color="rgba(255,255,255,0.72)"/>
+        <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+      </radialGradient>
+    </defs>
+    <!-- main fill -->
+    <polygon points="${pts}" fill="url(#hg${idx})" stroke="${stroke}" stroke-width="${strokeW}" stroke-linejoin="round"/>
+    <!-- inner sheen / depth ring -->
+    <polygon points="46,13 80,32 80,74 46,93 12,74 12,32"
+      fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="3" stroke-linejoin="round"/>
+    <!-- gloss bubble top -->
+    <ellipse cx="46" cy="30" rx="20" ry="10" fill="url(#hgs${idx})"/>
+    <!-- tiny white dot highlight -->
+    <circle cx="36" cy="24" r="4" fill="rgba(255,255,255,0.55)"/>
+  </svg>`;
+}
+
+// ===== HONEYCOMB =====
+// 5x5 grid, rows of 5
+const GRID = [
+  [0,1,2,3,4],
+  [5,6,7,8,9],
+  [10,11,12,13,14],
+  [15,16,17,18,19],
+  [20,21,22,23,24]
+];
+
+function renderHoneycomb() {
+  const container = document.getElementById('honeycomb');
+  container.innerHTML = '';
+  GRID.forEach((row, rowIdx) => {
+    const rowDiv = document.createElement('div');
+    rowDiv.className = 'hex-row';
+    row.forEach(cellIdx => {
+      const cell = cells[cellIdx];
+      const div = document.createElement('div');
+      div.className = 'hex-cell';
+      div.id = `hex-${cellIdx}`;
+      div.dataset.index = cellIdx;
+      if (cell.claimed) div.classList.add('claimed');
+
+      const fillColor = cell.claimed ? teams[cell.teamIndex].color : '#FFF0DC';
+      const strokeColor = cell.claimed ? teams[cell.teamIndex].shadow : '#C8803A';
+      const shimmer = cell.claimed ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.6)';
+
+      div.innerHTML = buildHexSVG(cellIdx, fillColor, strokeColor, shimmer) + `<div class="hex-letter">${cell.letter}</div>`;
+
+      if (!cell.claimed && gamePhase === 'pick') {
+        div.addEventListener('click', () => pickCell(cellIdx));
+      }
+
+      rowDiv.appendChild(div);
+    });
+    container.appendChild(rowDiv);
+  });
+}
+
+function refreshHexCell(cellIdx) {
+  const cell = cells[cellIdx];
+  const div = document.getElementById(`hex-${cellIdx}`);
+  if (!div) return;
+  div.className = 'hex-cell' + (cell.claimed ? ' claimed' : '');
+  div.dataset.index = cellIdx;
+
+  const fillColor = cell.claimed ? teams[cell.teamIndex].color : '#FFF0DC';
+  const strokeColor = cell.claimed ? teams[cell.teamIndex].shadow : '#C8803A';
+  const shimmer = cell.claimed ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.6)';
+
+  div.innerHTML = buildHexSVG(cellIdx, fillColor, strokeColor, shimmer) + `<div class="hex-letter">${cell.letter}</div>`;
+
+  if (!cell.claimed && gamePhase === 'pick') {
+    div.addEventListener('click', () => pickCell(cellIdx));
+  }
+}
+
+// ===== PHASE MANAGEMENT =====
+function setPhase(phase) {
+  gamePhase = phase;
+  const rpsArea = document.getElementById('rps-area');
+  const banner = document.getElementById('turn-banner');
+
+  if (phase === 'rps') {
+    rpsArea.style.display = 'flex';
+    banner.textContent = '✊ Rock Paper Scissors — Teacher, pick the winner!';
+    renderRPS();
+    // Disable all hex clicks
+    document.querySelectorAll('.hex-cell').forEach(h => {
+      const clone = h.cloneNode(true);
+      h.parentNode.replaceChild(clone, h);
+    });
+  } else if (phase === 'pick') {
+    rpsArea.style.display = 'none';
+    const t = teams[currentRPSWinner];
+    banner.textContent = `🎯 ${t.name}'s turn — Pick a cell!`;
+    // highlight active team chip
+    document.querySelectorAll('.score-chip').forEach((c,i) => {
+      c.classList.toggle('active-turn', i === currentRPSWinner);
+    });
+    // Re-attach click handlers
+    document.querySelectorAll('.hex-cell:not(.claimed)').forEach(h => {
+      const idx = parseInt(h.dataset.index);
+      h.addEventListener('click', () => pickCell(idx));
+    });
+  }
+}
+
+// ===== RPS =====
+function renderRPS() {
+  const container = document.getElementById('rps-buttons');
+  container.innerHTML = '';
+  teams.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.className = `candy-btn btn-sm`;
+    btn.style.background = `linear-gradient(180deg, ${lighten(t.color)} 0%, ${t.color} 100%)`;
+    btn.style.border = `3px solid ${t.shadow}`;
+    btn.style.boxShadow = `0 3px 0 ${t.shadow}`;
+    btn.style.color = 'white';
+    btn.style.textShadow = '0 1px 2px rgba(0,0,0,0.3)';
+    btn.style.fontFamily = "'Fredoka One', cursive";
+    btn.textContent = `🏆 ${t.name}`;
+    btn.onclick = () => rpsWinner(i);
+    container.appendChild(btn);
+  });
+}
+
+function rpsWinner(teamIdx) {
+  currentRPSWinner = teamIdx;
+  answerQueue = buildAnswerQueue(teamIdx);
+  setPhase('pick');
+}
+
+function buildAnswerQueue(winnerIdx) {
+  // winner first, then other teams in order
+  const order = [winnerIdx];
+  for (let i = 0; i < numTeams; i++) {
+    if (i !== winnerIdx) order.push(i);
+  }
+  return order;
+}
+
+// ===== PICK CELL =====
+function pickCell(cellIdx) {
+  if (gamePhase !== 'pick') return;
+  if (cells[cellIdx].claimed) return;
+  currentCell = cellIdx;
+  gamePhase = 'answer';
+  openModal(cellIdx, answerQueue[0]);
+}
+
+// ===== MODAL =====
+function openModal(cellIdx, teamIdx) {
+  const cell = cells[cellIdx];
+  const team = teams[teamIdx];
+  document.getElementById('modal-cell-label').textContent = `Cell "${cell.letter}" — Question`;
+
+  const labelEl = document.getElementById('modal-team-label-wrap');
+  labelEl.innerHTML = `<span class="modal-team-label" style="background:linear-gradient(180deg,${lighten(team.color)},${team.color});border-color:${team.shadow};box-shadow:0 3px 0 ${team.shadow};">${team.name} is answering!</span>`;
+
+  // Format multiline questions
+  document.getElementById('modal-question').innerHTML = cell.question.q.replace(/\n/g, '<br>');
+  document.getElementById('modal-answer').textContent = '✅ ' + cell.question.a;
+  document.getElementById('modal-answer').classList.remove('shown');
+
+  const actions = document.getElementById('modal-actions');
+  actions.innerHTML = `<button class="candy-btn btn-blue btn-sm" onclick="revealAnswer()">👁 Show Answer</button>`;
+
+  document.getElementById('question-modal').classList.add('open');
+}
+
+function revealAnswer() {
+  document.getElementById('modal-answer').classList.add('shown');
+  const actions = document.getElementById('modal-actions');
+  const teamIdx = answerQueue[0];
+  const team = teams[teamIdx];
+  actions.innerHTML = `
+    <button class="candy-btn btn-green btn-sm" onclick="judgeAnswer(true)">✅ Correct!</button>
+    <button class="candy-btn btn-red btn-sm" onclick="judgeAnswer(false)">❌ Wrong</button>
+  `;
+}
+
+function judgeAnswer(correct) {
+  closeModal();
+  if (correct) {
+    claimCell(currentCell, answerQueue[0]);
+  } else {
+    answerQueue.shift(); // remove current team
+    if (answerQueue.length > 0) {
+      // next team tries
+      setTimeout(() => openModal(currentCell, answerQueue[0]), 400);
+    } else {
+      // all teams failed — cell stays unclaimed, new rps
+      document.getElementById('turn-banner').textContent = '❌ All teams missed — back to Rock Paper Scissors!';
+      setTimeout(() => setPhase('rps'), 1000);
+    }
+  }
+}
+
+function closeModal() {
+  document.getElementById('question-modal').classList.remove('open');
+}
+
+// ===== CLAIM CELL =====
+function claimCell(cellIdx, teamIdx) {
+  cells[cellIdx].claimed = true;
+  cells[cellIdx].teamIndex = teamIdx;
+  scores[teamIdx]++;
+  updateScoreboard();
+  refreshHexCell(cellIdx);
+
+  // Check win
+  const winner = checkWin();
+  if (winner !== null) {
+    setTimeout(() => showWin(winner.teamIdx, winner.reason), 500);
+    return;
+  }
+
+  // Check if grid full
+  if (cells.every(c => c.claimed)) {
+    const maxScore = Math.max(...scores);
+    const winTeam = scores.indexOf(maxScore);
+    setTimeout(() => showWin(winTeam, `Most cells claimed: ${maxScore}`), 500);
+    return;
+  }
+
+  setTimeout(() => setPhase('rps'), 400);
+}
+
+// ===== WIN CHECK =====
+// Adjacency for offset hex grid (even rows offset right)
+function getNeighbors(cellIdx) {
+  const row = Math.floor(cellIdx / 5);
+  const col = cellIdx % 5;
+  const neighbors = [];
+  const dirs = row % 2 === 0
+    ? [[-1,-1],[-1,0],[0,-1],[0,1],[1,-1],[1,0]]
+    : [[-1,0],[-1,1],[0,-1],[0,1],[1,0],[1,1]];
+  dirs.forEach(([dr,dc]) => {
+    const nr = row+dr, nc = col+dc;
+    if (nr>=0 && nr<5 && nc>=0 && nc<5) neighbors.push(nr*5+nc);
+  });
+  return neighbors;
+}
+
+function checkWin() {
+  for (let t = 0; t < numTeams; t++) {
+    // Team 0: top row (0-4) to bottom row (20-24)
+    // Team 1: left col (0,5,10,15,20) to right col (4,9,14,19,24)
+    // Team 2: top-left to bottom-right diagonal
+    // Team 3: top-right to bottom-left diagonal
+    const paths = [
+      { start: [0,1,2,3,4], end: [20,21,22,23,24], label: 'connected top to bottom' },
+      { start: [0,5,10,15,20], end: [4,9,14,19,24], label: 'connected left to right' },
+      { start: [0,1,5,6,10], end: [14,18,19,23,24], label: 'connected diagonal ↘' },
+      { start: [3,4,8,9,13], end: [10,15,16,20,21], label: 'connected diagonal ↙' },
+    ];
+    const pathDef = paths[t % paths.length];
+    const teamCells = cells.map((c,i) => c.claimed && c.teamIndex === t ? i : -1).filter(i => i>=0);
+    const cellSet = new Set(teamCells);
+
+    // BFS from start cells to see if any end cell is reachable
+    const startNodes = pathDef.start.filter(i => cellSet.has(i));
+    const endSet = new Set(pathDef.end);
+    if (startNodes.length === 0) continue;
+
+    const visited = new Set();
+    const queue = [...startNodes];
+    startNodes.forEach(n => visited.add(n));
+    while (queue.length > 0) {
+      const cur = queue.shift();
+      if (endSet.has(cur)) {
+        return { teamIdx: t, reason: `${teams[t].name} ${pathDef.label}! 🎉` };
+      }
+      getNeighbors(cur).forEach(n => {
+        if (!visited.has(n) && cellSet.has(n)) {
+          visited.add(n);
+          queue.push(n);
+        }
+      });
+    }
+  }
+  return null;
+}
+
+// ===== WIN SCREEN =====
+function showWin(teamIdx, reason) {
+  const team = teams[teamIdx];
+  document.getElementById('win-team-name').textContent = `🏆 ${team.name}`;
+  document.getElementById('win-team-name').style.background = `linear-gradient(180deg, ${lighten(team.color)}, ${team.color})`;
+  document.getElementById('win-team-name').style.boxShadow = `0 6px 0 ${team.shadow}`;
+  document.getElementById('win-reason').textContent = reason;
+  showScreen('win-screen');
+  launchConfetti();
+}
+
+function launchConfetti() {
+  const colors = ['#FF6EB4','#4DC8F0','#C96EF5','#FF6B6B','#7ED957','#FFD700'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = Math.random()*100 + 'vw';
+      el.style.background = colors[Math.floor(Math.random()*colors.length)];
+      el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      el.style.width = el.style.height = (8 + Math.random()*12) + 'px';
+      el.style.animationDuration = (2 + Math.random()*3) + 's';
+      el.style.animationDelay = (Math.random()*1) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 6000);
+    }, i * 60);
+  }
+}
+</script>
+</body>
+</html>
